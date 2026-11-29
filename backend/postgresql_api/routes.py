@@ -46,3 +46,38 @@ def audit_verify(checkpoint_seq: Optional[int] = None, checkpoint_hash: Optional
 @router.post('/admin/tamper')
 def admin_tamper(request: TamperRequest):
     return service.tamper(request)
+
+
+# ---------------------------------------------------------------- step 5: DvP
+from backend import dvp_flow                                   # noqa: E402
+from .dvp_store import store                                   # noqa: E402
+from .repository import append_event                           # noqa: E402
+from .schemas import MintRequest, OfferRequest, AcceptRequest  # noqa: E402
+
+@router.post('/cash/mint')
+def cash_mint(request: MintRequest):
+    return dvp_flow.mint(store, request)
+
+@router.get('/cash/{account}')
+def cash_balance(account: str):
+    return dvp_flow.balance(store, account)
+
+@router.get('/securities/{security_id}/offer')
+def get_offer(security_id: str):
+    return dvp_flow.get_offer(store, security_id)
+
+@router.get('/securities/{security_id}/offer-payload', response_model=PreparedPayload)
+def prepare_offer(security_id: str, sender: str, buyer: str, price: int):
+    return dvp_flow.prepare_offer(store, security_id, sender, buyer, price)
+
+@router.post('/securities/{security_id}/offer')
+def offer(security_id: str, request: OfferRequest):
+    return dvp_flow.offer(store, security_id, request)
+
+@router.get('/securities/{security_id}/accept-payload', response_model=PreparedPayload)
+def prepare_accept(security_id: str, sender: str):
+    return dvp_flow.prepare_accept(store, security_id, sender)
+
+@router.post('/securities/{security_id}/accept')
+def accept(security_id: str, request: AcceptRequest):
+    return dvp_flow.accept(store, security_id, request, append_event)

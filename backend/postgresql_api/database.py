@@ -17,6 +17,19 @@ engine = create_engine(database_url(), poolclass=QueuePool,
                        max_overflow=int(os.getenv('PG_MAX_OVERFLOW', '5')),
                        pool_timeout=15, pool_pre_ping=True, future=True)
 
+# step 5: the cash ledger is a SEPARATE database (= a different institution)
+def cash_database_url():
+    explicit = os.getenv('PG_CASH_DATABASE_URL')
+    if explicit:
+        return explicit
+    return database_url().set(database=os.getenv('PGDATABASE_CASH', 'thesis_cash'))
+
+cash_engine = create_engine(cash_database_url(), poolclass=QueuePool,
+                            pool_size=int(os.getenv('PG_POOL_SIZE', '5')),
+                            max_overflow=int(os.getenv('PG_MAX_OVERFLOW', '5')),
+                            pool_timeout=15, pool_pre_ping=True, future=True)
+
+
 def ensure_database(url):
     """Create the target database if it does not exist yet (needs CREATE DATABASE privilege)."""
     url = url if isinstance(url, URL) else make_url(url)
@@ -54,6 +67,13 @@ def initialize():
             created_at TIMESTAMPTZ NOT NULL DEFAULT now()
         )"""))
         con.execute(text('CREATE INDEX IF NOT EXISTS idx_events_security ON ownership_events(security_id)'))
+        # step 5: open DvP offers
+        con.execute(text("""CREATE TABLE IF NOT EXISTS offers (
+            security_id TEXT PRIMARY KEY, seller TEXT NOT NULL, buyer TEXT NOT NULL, price BIGINT NOT NULL,
+            version BIGINT NOT NULL, message TEXT NOT NULL, signature TEXT)"""))
+    ensure_database(cash_database_url())
+    with cash_engine.begin() as con:
+        con.execute(text('CREATE TABLE IF NOT EXISTS balances (account TEXT PRIMARY KEY, amount BIGINT NOT NULL CHECK (amount >= 0))'))
 
 def info():
     with engine.connect() as con:

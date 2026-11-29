@@ -21,6 +21,15 @@ def transfer_message(security_id: str, new_owner: str, version: int) -> str:
     return f'TRANSFER|{security_id}|{new_owner.lower()}|v{version}'
 
 
+# step 5 (D): delivery-versus-payment needs the consent of BOTH parties
+def offer_message(security_id: str, buyer: str, price: int, version: int) -> str:
+    return f'OFFER|{security_id}|{buyer.lower()}|{price}|v{version}'
+
+
+def accept_message(security_id: str, seller: str, price: int, version: int) -> str:
+    return f'ACCEPT|{security_id}|{seller.lower()}|{price}|v{version}'
+
+
 def recover_signer(message: str, signature: str) -> str:
     try:
         return Account.recover_message(encode_defunct(text=message), signature=signature)

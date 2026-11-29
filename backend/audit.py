@@ -25,18 +25,33 @@ def event_hash(event: dict) -> str:
     return hashlib.sha256(canonical.encode()).hexdigest()
 
 
+def _signer(msg, sig):
+    try:
+        return Account.recover_message(encode_defunct(text=msg), signature=sig).lower()
+    except Exception:
+        return None
+
+
 def _signature_ok(ev):
-    """Was this transfer really signed by from_owner, for exactly this security and receiver?"""
+    """Was this change really authorised by the right people, for exactly this security?
+
+    transfer: one message  TRANSFER|sid|new_owner|vN          signed by from_owner
+    settle:   two messages OFFER|sid|buyer|price|vN  (seller)  and
+                           ACCEPT|sid|seller|price|vN (buyer), stored joined by '\n' / ','"""
     msg, sig = ev.get('auth_message'), ev.get('signature')
     if not msg or not sig:
         return None                                  # no signature stored (AUTH_MODE=none)
-    try:
-        signer = Account.recover_message(encode_defunct(text=msg), signature=sig)
-    except Exception:
-        return False
+    sid, seller, buyer = ev['security_id'], (ev['from_owner'] or '').lower(), (ev['to_owner'] or '').lower()
+    if ev['event_type'] == 'settle':
+        try:
+            (offer, accept), (s_sig, b_sig) = msg.split('\n'), sig.split(',')
+        except ValueError:
+            return False
+        o, a = offer.split('|'), accept.split('|')
+        return (_signer(offer, s_sig) == seller and _signer(accept, b_sig) == buyer
+                and o[1] == sid and o[2] == buyer and a[1] == sid and a[2] == seller and o[3] == a[3])
     parts = msg.split('|')                           # TRANSFER|sid|new_owner|vN  (see backend/auth.py)
-    return (signer.lower() == (ev['from_owner'] or '').lower()
-            and parts[1] == ev['security_id'] and parts[2] == (ev['to_owner'] or '').lower())
+    return _signer(msg, sig) == seller and parts[1] == sid and parts[2] == buyer
 
 
 def verify(events, state_rows, hashchain: bool, checkpoint=None, require_signatures=False, max_problems=50):

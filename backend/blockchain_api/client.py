@@ -69,3 +69,12 @@ def send_raw_tx(raw_tx_hex):
     if receipt['status'] != 1:
         raise HTTPException(status_code=409, detail='Contract transaction reverted')
     return receipt
+
+
+# ---------------------------------------------------------------- step 5: cash token
+@lru_cache(maxsize=1)
+def get_cash():
+    w3, _ = get_client()
+    artifact = json.loads((ROOT / 'build' / 'CashToken.json').read_text())
+    deployment = json.loads((ROOT / 'deployments' / 'CashToken.json').read_text())
+    return w3.eth.contract(address=Web3.to_checksum_address(deployment['address']), abi=artifact['abi'])

@@ -8,6 +8,8 @@ from backend.config import AUDIT_MODE
 
 ROOT = Path(__file__).resolve().parents[2]
 DB_PATH = Path(os.getenv('HTTP_CENTRALIZED_DB', str(ROOT / 'data' / 'http_centralized.db')))
+# step 5: the cash ledger is a SEPARATE database file (= a different institution)
+CASH_DB_PATH = Path(os.getenv('HTTP_CENTRALIZED_CASH_DB', str(ROOT / 'data' / 'http_centralized_cash.db')))
 
 SCHEMAS = [
     '''CREATE TABLE IF NOT EXISTS securities (
@@ -32,7 +34,14 @@ SCHEMAS = [
         created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
     )''',
     'CREATE INDEX IF NOT EXISTS idx_events_security ON ownership_events(security_id)',
+    # step 5: open DvP offers
+    '''CREATE TABLE IF NOT EXISTS offers (
+        security_id TEXT PRIMARY KEY,
+        seller TEXT NOT NULL, buyer TEXT NOT NULL, price INTEGER NOT NULL,
+        version INTEGER NOT NULL, message TEXT NOT NULL, signature TEXT
+    )''',
 ]
+CASH_SCHEMAS = ['CREATE TABLE IF NOT EXISTS balances (account TEXT PRIMARY KEY, amount INTEGER NOT NULL CHECK(amount >= 0))']
 
 
 def _migrate(con):
@@ -48,10 +57,13 @@ def initialize():
         for statement in SCHEMAS:
             con.execute(statement)
         _migrate(con)
+    with connect(write=True, path=CASH_DB_PATH) as con:
+        for statement in CASH_SCHEMAS:
+            con.execute(statement)
 
 
 @contextmanager
-def connect(write=False):
+def connect(write=False, path=None):
     """Open one transaction.
 
     write=True uses BEGIN IMMEDIATE: SQLite takes the (single, database-wide) write
@@ -60,8 +72,9 @@ def connect(write=False):
     conditional `UPDATE ... WHERE owner=?` gave the same protection in one statement;
     now we must read the version first, so we need the lock for the whole transaction.)
     """
-    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
-    con = sqlite3.connect(str(DB_PATH), timeout=10, isolation_level=None)  # we manage BEGIN/COMMIT
+    path = path or DB_PATH
+    path.parent.mkdir(parents=True, exist_ok=True)
+    con = sqlite3.connect(str(path), timeout=10, isolation_level=None)  # we manage BEGIN/COMMIT
     con.execute('PRAGMA busy_timeout=10000')
     try:
         con.execute('BEGIN IMMEDIATE' if write else 'BEGIN')

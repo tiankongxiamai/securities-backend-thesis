@@ -46,3 +46,35 @@ def audit_verify(checkpoint_seq: Optional[int] = None, checkpoint_hash: Optional
 @router.post('/admin/tamper')
 def admin_tamper(request: TamperRequest):
     return service.tamper(request)
+
+
+# ---------------------------------------------------------------- step 5: DvP
+from .schemas import MintRequest, OfferRequest, AcceptRequest  # noqa: E402
+
+@router.post('/cash/mint')
+def cash_mint(request: MintRequest):
+    return service.mint(request)
+
+@router.get('/cash/{account}')
+def cash_balance(account: str):
+    return service.balance(account)
+
+@router.get('/securities/{security_id}/offer')
+def get_offer(security_id: str):
+    return service.get_offer(security_id)
+
+@router.get('/securities/{security_id}/offer-payload', response_model=PreparedPayload)
+def prepare_offer(security_id: str, sender: str, buyer: str, price: int):
+    return service.prepare_offer(security_id, sender, buyer, price)
+
+@router.post('/securities/{security_id}/offer')
+def offer(security_id: str, request: OfferRequest):
+    return service.offer(security_id, request)
+
+@router.get('/securities/{security_id}/accept-payload', response_model=PreparedPayload)
+def prepare_accept(security_id: str, sender: str):
+    return service.prepare_accept(security_id, sender)
+
+@router.post('/securities/{security_id}/accept')
+def accept(security_id: str, request: AcceptRequest):
+    return service.accept(security_id, request)

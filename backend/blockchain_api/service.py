@@ -47,21 +47,24 @@ def _check_signed_tx(raw_hex, sender, expected_fn):
             or Web3.to_hex(decoded['data']) != expected_fn._encode_transaction_data():
         raise HTTPException(status_code=409, detail='Signed transaction does not match the request')
 
-def transfer(security_id, payload):
-    w3, contract = get_client()
-    security_id = validate_id(security_id)
-    new_owner = validate_owner(payload.new_owner)
-    fn = contract.functions.transferSecurity(security_id, new_owner)
+def _execute(fn, sender, signature):
+    """Run a state-changing contract call on behalf of `sender` (used by transfer/offer/accept)."""
+    w3, _ = get_client()
     if AUTH_MODE == 'none':
         # Original prototype: Anvil holds the keys of its test accounts ("unlocked"),
         # so the NODE signs on behalf of whatever `sender` the request names.
-        send_tx(fn, validate_sender(w3, payload.sender))
-    else:
-        if not payload.signature:
-            raise HTTPException(status_code=401, detail='Signed transaction required')
-        sender = Web3.to_checksum_address(payload.sender)
-        _check_signed_tx(payload.signature, sender, fn)
-        send_raw_tx(payload.signature)
+        return send_tx(fn, validate_sender(w3, sender))
+    if not signature:
+        raise HTTPException(status_code=401, detail='Signed transaction required')
+    sender = Web3.to_checksum_address(sender)
+    _check_signed_tx(signature, sender, fn)
+    return send_raw_tx(signature)
+
+def transfer(security_id, payload):
+    _, contract = get_client()
+    security_id = validate_id(security_id)
+    new_owner = validate_owner(payload.new_owner)
+    _execute(contract.functions.transferSecurity(security_id, new_owner), payload.sender, payload.signature)
     return read(security_id)
 
 
@@ -182,3 +185,58 @@ def tamper(req):
     else:
         raise HTTPException(status_code=422, detail=f'Unknown tamper kind {req.kind} (state | rollback | forge_transfer)')
     return {'tampered': True, 'kind': req.kind, 'security_id': sid}
+
+
+
+# ================================================================ step 5: DvP
+from backend.config import ENABLE_FAULTS          # noqa: E402
+from .client import get_cash                      # noqa: E402
+
+def mint(payload):
+    w3, _ = get_client()
+    to = validate_owner(payload.to)
+    send_tx(get_cash().functions.mint(to, payload.amount), w3.eth.accounts[0])   # issuer mints
+    return balance(to)
+
+def balance(account):
+    account = validate_owner(account)
+    return {'account': account, 'balance': get_cash().functions.balanceOf(account).call()}
+
+def get_offer(security_id):
+    _, contract = get_client()
+    seller, buyer, price, active = contract.functions.getOffer(validate_id(security_id)).call()
+    if not active:
+        raise HTTPException(status_code=404, detail='No active offer')
+    return {'security_id': security_id, 'seller': seller, 'buyer': buyer, 'price': price, 'active': True}
+
+def prepare_offer(security_id, sender, buyer, price):
+    _, contract = get_client()
+    fn = contract.functions.offerSecurity(validate_id(security_id), validate_owner(buyer), price)
+    return {'kind': 'tx', 'tx': build_unsigned_tx(fn, Web3.to_checksum_address(sender))}
+
+def offer(security_id, payload):
+    _, contract = get_client()
+    fn = contract.functions.offerSecurity(validate_id(security_id), validate_owner(payload.buyer), payload.price)
+    _execute(fn, payload.sender, payload.signature)
+    return get_offer(security_id)
+
+def prepare_accept(security_id, sender):
+    _, contract = get_client()
+    fn = contract.functions.acceptOffer(validate_id(security_id))
+    return {'kind': 'tx', 'tx': build_unsigned_tx(fn, Web3.to_checksum_address(sender))}
+
+def accept(security_id, payload):
+    _, contract = get_client()
+    security_id = validate_id(security_id)
+    if payload.inject_fault:
+        if not ENABLE_FAULTS:
+            raise HTTPException(status_code=403, detail='Fault injection disabled (ENABLE_FAULTS=0)')
+        # The only places a crash can happen are before or after the ONE transaction.
+        # We crash before broadcasting it: nothing at all has happened.
+        raise HTTPException(status_code=500, detail='Simulated crash before broadcasting the settlement')
+    offer_before = get_offer(security_id)
+    try:
+        _execute(contract.functions.acceptOffer(security_id), payload.sender, payload.signature)
+    except HTTPException as exc:
+        raise HTTPException(status_code=409, detail=f'Settlement reverted as a whole ({exc.detail})') from exc
+    return {'settled': True, 'security': read(security_id), 'price': offer_before['price']}

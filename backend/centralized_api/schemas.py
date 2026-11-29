@@ -36,6 +36,23 @@ class TamperRequest(BaseModel):
     kind: str
     fake_owner: str = '0x000000000000000000000000000000000000dEaD'
 
+# ---- step 5 (D): delivery-versus-payment
+class MintRequest(BaseModel):
+    to: str
+    amount: int = Field(gt=0)
+
+class OfferRequest(BaseModel):
+    sender: str                      # the seller (current owner)
+    buyer: str
+    price: int = Field(gt=0)
+    signature: Optional[str] = None
+
+class AcceptRequest(BaseModel):
+    sender: str                      # the buyer
+    signature: Optional[str] = None
+    # EXPERIMENT ONLY (ENABLE_FAULTS=1): simulate a crash right after the payment leg
+    inject_fault: bool = False
+
 class HealthResponse(BaseModel):
     status: str
     system: str

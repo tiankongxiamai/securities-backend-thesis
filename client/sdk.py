@@ -131,3 +131,39 @@ class BackendClient:
 
     def tamper(self, security_id, kind, fake_owner='0x000000000000000000000000000000000000dEaD'):
         return self.call('POST', '/admin/tamper', {'security_id': security_id, 'kind': kind, 'fake_owner': fake_owner})
+
+    # ------------------------------------------------------------ step 5: DvP
+    def _signed_call(self, prepare_path, params, submit_path, body, signer):
+        """prepare -> sign -> submit, or a single submit when AUTH_MODE=none."""
+        start = time.perf_counter()
+        prep_ms = 0
+        if self.auth_mode != 'none':
+            prep = self.call('GET', prepare_path, params=params)
+            if not prep.ok:
+                return prep
+            prep_ms = prep.ms
+            body = {**body, 'signature': self.sign(prep.body, signer)}
+        result = self.call('POST', submit_path, body)
+        result.prepare_ms = prep_ms
+        result.ms = (time.perf_counter() - start) * 1000
+        return result
+
+    def mint(self, account_address, amount):
+        return self.call('POST', '/cash/mint', {'to': account_address, 'amount': amount})
+
+    def cash_balance(self, account_address):
+        return self.call('GET', f'/cash/{account_address}')
+
+    def get_offer(self, security_id):
+        return self.call('GET', f'/securities/{security_id}/offer')
+
+    def offer(self, security_id, buyer_address, price, seller):
+        return self._signed_call(f'/securities/{security_id}/offer-payload',
+                                 {'sender': seller.address, 'buyer': buyer_address, 'price': price},
+                                 f'/securities/{security_id}/offer',
+                                 {'sender': seller.address, 'buyer': buyer_address, 'price': price}, seller)
+
+    def accept(self, security_id, buyer, inject_fault=False):
+        return self._signed_call(f'/securities/{security_id}/accept-payload', {'sender': buyer.address},
+                                 f'/securities/{security_id}/accept',
+                                 {'sender': buyer.address, 'inject_fault': inject_fault}, buyer)

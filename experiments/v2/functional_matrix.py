@@ -176,6 +176,50 @@ def a5_operator_forged_transfer(c):
     return detection(c, sid, cp, 'forge_transfer')
 
 
+# ================================================================ D: delivery versus payment
+def dvp_outcome(c, inject_fault=False, sell_elsewhere=False, fund=True):
+    from client.accounts import account
+    seller, buyer, other, price = account(6), account(7), account(8), 100
+    sid = fresh(c, seller)
+    if fund:
+        c.mint(buyer.address, price)
+    o = c.offer(sid, buyer.address, price, seller)
+    assert o.ok, o.error
+    if sell_elsewhere:
+        assert c.transfer(sid, other.address, seller).ok
+    b0 = c.cash_balance(buyer.address).body['balance']
+    res = c.accept(sid, buyer, inject_fault=inject_fault)
+    paid = c.cash_balance(buyer.address).body['balance'] < b0
+    delivered = c.get(sid).body['owner'].lower() == buyer.address.lower()
+    label = {(True, True): 'settled', (False, False): 'consistent', (True, False): 'paid_not_delivered',
+             (False, True): 'delivered_not_paid'}[(paid, delivered)]
+    return label, res.status, res.error
+
+
+@scenario('D', 'settled')
+def d1_normal_settlement(c):
+    """Seller offers, buyer accepts: cash and security change hands."""
+    return dvp_outcome(c)
+
+
+@scenario('D', 'consistent')
+def d2_buyer_without_cash(c):
+    """Buyer accepts without enough cash."""
+    return dvp_outcome(c, fund=False)
+
+
+@scenario('D', 'consistent')
+def d3_seller_sold_elsewhere(c):
+    """Seller transfers the security to someone else before the buyer accepts."""
+    return dvp_outcome(c, sell_elsewhere=True)
+
+
+@scenario('D', 'consistent')
+def d4_crash_during_settlement(c):
+    """The settlement process crashes in the middle (fault injection)."""
+    return dvp_outcome(c, inject_fault=True)
+
+
 def to_markdown(rows, systems):
     header = '| group | scenario | secure = | ' + ' | '.join(systems) + ' |'
     lines = [header, '|' + '---|' * (3 + len(systems))]
