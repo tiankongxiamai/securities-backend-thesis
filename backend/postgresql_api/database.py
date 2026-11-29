@@ -1,6 +1,6 @@
 import os
 from sqlalchemy import create_engine, text
-from sqlalchemy.engine import URL
+from sqlalchemy.engine import URL, make_url
 from sqlalchemy.pool import QueuePool
 
 
@@ -17,7 +17,19 @@ engine = create_engine(database_url(), poolclass=QueuePool,
                        max_overflow=int(os.getenv('PG_MAX_OVERFLOW', '5')),
                        pool_timeout=15, pool_pre_ping=True, future=True)
 
+def ensure_database(url):
+    """Create the target database if it does not exist yet (needs CREATE DATABASE privilege)."""
+    url = url if isinstance(url, URL) else make_url(url)
+    admin = create_engine(url.set(database='postgres'), isolation_level='AUTOCOMMIT')
+    with admin.connect() as con:
+        exists = con.execute(text('SELECT 1 FROM pg_database WHERE datname=:d'), {'d': url.database}).first()
+        if not exists:
+            con.execute(text(f'CREATE DATABASE "{url.database}"'))
+    admin.dispose()
+
+
 def initialize():
+    ensure_database(database_url())
     with engine.begin() as con:
         con.execute(text("""CREATE TABLE IF NOT EXISTS securities (
             security_id TEXT PRIMARY KEY,

@@ -9,17 +9,30 @@ contract SecurityRegistry {
         bool exists;
     }
 
+    // Storage slot 0. (The slot number matters for the tamper experiment, see docs/LEARNING.md.)
     mapping(string => Security) private securities;
+
+    // Slot 1: the account that deployed the contract is the only one allowed to issue.
+    address public issuer;
 
     event SecurityIssued(string indexed isin, uint256 nominalValue, address indexed owner);
     event SecurityTransferred(string indexed isin, address indexed oldOwner, address indexed newOwner);
 
-    #发行 Security
+    constructor() {
+        issuer = msg.sender;
+    }
+
+    modifier onlyIssuer() {
+        require(msg.sender == issuer, "Only issuer can issue");
+        _;
+    }
+
+    // 发行 Security (only the issuer may do this)
     function issueSecurity(
         string memory isin,
         uint256 nominalValue,
         address owner
-    ) public {
+    ) public onlyIssuer {
         require(!securities[isin].exists, "Security already exists");
         require(owner != address(0), "Invalid owner");
 
@@ -27,7 +40,7 @@ contract SecurityRegistry {
         emit SecurityIssued(isin, nominalValue, owner);
     }
 
-#修改 Security Owner
+    // 修改 Security Owner
     function transferSecurity(string memory isin, address newOwner) public {
         require(securities[isin].exists, "Security does not exist");
         require(newOwner != address(0), "Invalid new owner");
@@ -39,8 +52,7 @@ contract SecurityRegistry {
         emit SecurityTransferred(isin, oldOwner, newOwner);
     }
 
-
-#查询 Security Information
+    // 查询 Security Information
     function getSecurity(string memory isin)
         public
         view

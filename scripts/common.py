@@ -25,11 +25,12 @@ def load_artifact(contract_name: str):
 
 
 #common tools
-def save_deployment(contract_name: str, address: str):
+def save_deployment(contract_name: str, address: str, block_number: int = 0):
     folder = ROOT / "deployments"
     folder.mkdir(exist_ok=True)
     path = folder / f"{contract_name}.json"
-    path.write_text(json.dumps({"address": address}, indent=2))
+    # block_number lets the auditor know where to start scanning events.
+    path.write_text(json.dumps({"address": address, "block_number": block_number}, indent=2))
     return path
 
 

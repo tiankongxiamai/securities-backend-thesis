@@ -6,7 +6,7 @@ router = APIRouter()
 
 @router.get('/health')
 def health():
-    return {'status': 'ok', 'system': 'centralized'}
+    return {'status': 'ok', 'system': 'sqlite'}
 
 #Issue	发行一条新的 Security
 @router.post('/securities', response_model=SecurityResponse, status_code=201)

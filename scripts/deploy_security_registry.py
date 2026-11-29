@@ -9,7 +9,7 @@ Registry = w3.eth.contract(abi=artifact["abi"], bytecode=artifact["bytecode"])
 tx_hash = Registry.constructor().transact({"from": deployer})
 receipt = w3.eth.wait_for_transaction_receipt(tx_hash)
 
-path = save_deployment("SecurityRegistry", receipt.contractAddress)
+path = save_deployment("SecurityRegistry", receipt.contractAddress, receipt.blockNumber)
 
 print("Deployer:", deployer)
 print("SecurityRegistry deployed at:", receipt.contractAddress)
