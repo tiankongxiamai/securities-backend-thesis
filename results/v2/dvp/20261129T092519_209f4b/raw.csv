@@ -1,0 +1,91 @@
+system,mode,security_id,crash_injected,race,race_transfer_ok,accept_status,compensated,outcome,consistent,operation,latency_ms,success,error
+sqlite,signature/hashchain,DVP_7978c6d06fe3,False,False,,200,False,settled,True,accept,19.114,True,
+sqlite,signature/hashchain,DVP_609d193618fe,False,True,False,200,False,settled,True,accept,27.315,True,
+sqlite,signature/hashchain,DVP_75715aeedb97,False,False,,200,False,settled,True,accept,18.649,True,
+sqlite,signature/hashchain,DVP_9221e0ff151a,False,False,,200,False,settled,True,accept,23.524,True,
+sqlite,signature/hashchain,DVP_a7c9a0349a1b,True,True,True,500,False,paid_not_delivered,False,accept,31.083,False,Simulated crash after payment leg
+sqlite,signature/hashchain,DVP_4b93a0f983af,False,False,,200,False,settled,True,accept,22.269,True,
+sqlite,signature/hashchain,DVP_2e36afc05ac4,False,True,True,409,True,rejected_clean,True,accept,37.568,False,Delivery failed (Seller no longer owns the security); payment refunded by compensation
+sqlite,signature/hashchain,DVP_7af6c4dc3cda,False,False,,200,False,settled,True,accept,25.173,True,
+sqlite,signature/hashchain,DVP_ddfd47e30426,False,False,,200,False,settled,True,accept,21.071,True,
+sqlite,signature/hashchain,DVP_39a544a2a806,False,True,True,409,True,rejected_clean,True,accept,46.196,False,Delivery failed (Seller no longer owns the security); payment refunded by compensation
+sqlite,signature/hashchain,DVP_4679790e3edd,True,False,,500,False,paid_not_delivered,False,accept,19.407,False,Simulated crash after payment leg
+sqlite,signature/hashchain,DVP_edbb54af2974,False,False,,200,False,settled,True,accept,26.058,True,
+sqlite,signature/hashchain,DVP_b0c4e6d0767e,False,False,,200,False,settled,True,accept,25.502,True,
+sqlite,signature/hashchain,DVP_1627c585dbe7,True,True,True,500,False,paid_not_delivered,False,accept,37.656,False,Simulated crash after payment leg
+sqlite,signature/hashchain,DVP_0f2b121f0895,False,False,,200,False,settled,True,accept,27.154,True,
+sqlite,signature/hashchain,DVP_07f74d5c8946,False,True,True,409,True,rejected_clean,True,accept,38.3,False,Delivery failed (Seller no longer owns the security); payment refunded by compensation
+sqlite,signature/hashchain,DVP_7e4bd7a5299f,False,False,,200,False,settled,True,accept,25.397,True,
+sqlite,signature/hashchain,DVP_a0a5581eeb37,False,True,True,409,True,rejected_clean,True,accept,46.705,False,Delivery failed (Seller no longer owns the security); payment refunded by compensation
+sqlite,signature/hashchain,DVP_14ee5652ac90,False,False,,200,False,settled,True,accept,24.575,True,
+sqlite,signature/hashchain,DVP_f5c28fde7bb6,False,True,True,409,True,rejected_clean,True,accept,46.8,False,Delivery failed (Seller no longer owns the security); payment refunded by compensation
+sqlite,signature/hashchain,DVP_118c3d468255,False,False,,200,False,settled,True,accept,26.729,True,
+sqlite,signature/hashchain,DVP_33fc587bd423,False,False,,200,False,settled,True,accept,25.413,True,
+sqlite,signature/hashchain,DVP_2d8415dd7a5d,False,False,,200,False,settled,True,accept,25.624,True,
+sqlite,signature/hashchain,DVP_56cba2894ec5,False,False,,200,False,settled,True,accept,28.079,True,
+sqlite,signature/hashchain,DVP_04ee36bfae48,False,False,,200,False,settled,True,accept,24.186,True,
+sqlite,signature/hashchain,DVP_5e09e8d40447,False,False,,200,False,settled,True,accept,18.027,True,
+sqlite,signature/hashchain,DVP_264454e40c50,False,False,,200,False,settled,True,accept,20.991,True,
+sqlite,signature/hashchain,DVP_8cc35bf57eb5,False,False,,200,False,settled,True,accept,18.709,True,
+sqlite,signature/hashchain,DVP_72612bbf3c9d,True,True,True,500,False,paid_not_delivered,False,accept,37.923,False,Simulated crash after payment leg
+sqlite,signature/hashchain,DVP_4637f71664f8,False,False,,200,False,settled,True,accept,27.131,True,
+blockchain,signature/events,DVP_5b3928ef179b,False,False,,200,False,settled,True,accept,50.359,True,
+blockchain,signature/events,DVP_aa7da8a44e75,False,True,False,200,False,settled,True,accept,73.964,True,
+blockchain,signature/events,DVP_bd91bc11b09d,False,False,,200,False,settled,True,accept,45.503,True,
+blockchain,signature/events,DVP_ef31cc66e909,False,False,,200,False,settled,True,accept,45.5,True,
+blockchain,signature/events,DVP_c60cb76afd96,True,True,True,500,False,rejected_clean,True,accept,31.895,False,Simulated crash before broadcasting the settlement
+blockchain,signature/events,DVP_29cfd1de18a2,False,False,,200,False,settled,True,accept,34.739,True,
+blockchain,signature/events,DVP_f712d3e67dff,False,True,False,200,False,settled,True,accept,50.778,True,
+blockchain,signature/events,DVP_b81dbec26a3b,False,False,,200,False,settled,True,accept,36.108,True,
+blockchain,signature/events,DVP_e786899df692,False,False,,200,False,settled,True,accept,41.536,True,
+blockchain,signature/events,DVP_bc80ab1bdeee,False,True,False,200,False,settled,True,accept,68.927,True,
+blockchain,signature/events,DVP_3153edf67746,True,False,,500,False,rejected_clean,True,accept,14.174,False,Simulated crash before broadcasting the settlement
+blockchain,signature/events,DVP_b31495ba46cc,False,False,,200,False,settled,True,accept,41.57,True,
+blockchain,signature/events,DVP_588dbbaa29f0,False,False,,200,False,settled,True,accept,44.71,True,
+blockchain,signature/events,DVP_540a30a53e95,True,True,True,500,False,rejected_clean,True,accept,32.037,False,Simulated crash before broadcasting the settlement
+blockchain,signature/events,DVP_3d0840a332e1,False,False,,200,False,settled,True,accept,50.703,True,
+blockchain,signature/events,DVP_b1a3b977ddf0,False,True,False,200,False,settled,True,accept,74.056,True,
+blockchain,signature/events,DVP_5ed6730bfbfc,False,False,,200,False,settled,True,accept,42.451,True,
+blockchain,signature/events,DVP_6bdf3ca1fb77,False,True,False,200,False,settled,True,accept,70.559,True,
+blockchain,signature/events,DVP_4afa2b7232ee,False,False,,200,False,settled,True,accept,50.243,True,
+blockchain,signature/events,DVP_997ba45f1e63,False,True,False,200,False,settled,True,accept,83.977,True,
+blockchain,signature/events,DVP_0917b2394d6a,False,False,,200,False,settled,True,accept,48.634,True,
+blockchain,signature/events,DVP_e96b9fc1d031,False,False,,200,False,settled,True,accept,54.213,True,
+blockchain,signature/events,DVP_dd131e33de5b,False,False,,200,False,settled,True,accept,57.474,True,
+blockchain,signature/events,DVP_b1cb3ac1d45f,False,False,,200,False,settled,True,accept,39.858,True,
+blockchain,signature/events,DVP_14c4877b6fe5,False,False,,200,False,settled,True,accept,55.496,True,
+blockchain,signature/events,DVP_8eaba20e6fb9,False,False,,200,False,settled,True,accept,46.187,True,
+blockchain,signature/events,DVP_8d03c0438d6b,False,False,,200,False,settled,True,accept,58.472,True,
+blockchain,signature/events,DVP_02b4144cd97c,False,False,,200,False,settled,True,accept,48.385,True,
+blockchain,signature/events,DVP_69f567094ce2,True,True,True,500,False,rejected_clean,True,accept,38.116,False,Simulated crash before broadcasting the settlement
+blockchain,signature/events,DVP_2b8208bb94a2,False,False,,200,False,settled,True,accept,37.745,True,
+postgresql,signature/hashchain,DVP_5ee17ff25f9a,False,False,,200,False,settled,True,accept,29.733,True,
+postgresql,signature/hashchain,DVP_70e7b448ae48,False,True,True,409,True,rejected_clean,True,accept,59.442,False,Delivery failed (Seller no longer owns the security); payment refunded by compensation
+postgresql,signature/hashchain,DVP_9e4a87c734e1,False,False,,200,False,settled,True,accept,34.847,True,
+postgresql,signature/hashchain,DVP_241d5225a435,False,False,,200,False,settled,True,accept,34.979,True,
+postgresql,signature/hashchain,DVP_8c39369e4723,True,True,True,500,False,paid_not_delivered,False,accept,43.779,False,Simulated crash after payment leg
+postgresql,signature/hashchain,DVP_cff14f0ef5f4,False,False,,200,False,settled,True,accept,30.101,True,
+postgresql,signature/hashchain,DVP_06fbd3f5d397,False,True,True,409,True,rejected_clean,True,accept,43.791,False,Delivery failed (Seller no longer owns the security); payment refunded by compensation
+postgresql,signature/hashchain,DVP_e71ca7b7fd58,False,False,,200,False,settled,True,accept,31.115,True,
+postgresql,signature/hashchain,DVP_9707be755432,False,False,,200,False,settled,True,accept,31.288,True,
+postgresql,signature/hashchain,DVP_97f6a5676cbd,False,True,True,409,True,rejected_clean,True,accept,52.577,False,Delivery failed (Seller no longer owns the security); payment refunded by compensation
+postgresql,signature/hashchain,DVP_8500ae2ac476,True,False,,500,False,paid_not_delivered,False,accept,27.583,False,Simulated crash after payment leg
+postgresql,signature/hashchain,DVP_f813e69fd5e2,False,False,,200,False,settled,True,accept,32.724,True,
+postgresql,signature/hashchain,DVP_62d6e2aeb033,False,False,,200,False,settled,True,accept,32.481,True,
+postgresql,signature/hashchain,DVP_fb5e0ad3f531,True,True,True,500,False,paid_not_delivered,False,accept,43.487,False,Simulated crash after payment leg
+postgresql,signature/hashchain,DVP_21d185f599e2,False,False,,200,False,settled,True,accept,30.719,True,
+postgresql,signature/hashchain,DVP_fc2bddf659b7,False,True,True,409,True,rejected_clean,True,accept,53.646,False,Delivery failed (Seller no longer owns the security); payment refunded by compensation
+postgresql,signature/hashchain,DVP_b7837ec47fd6,False,False,,200,False,settled,True,accept,31.254,True,
+postgresql,signature/hashchain,DVP_5b7363d24a71,False,True,True,409,True,rejected_clean,True,accept,39.334,False,Delivery failed (Seller no longer owns the security); payment refunded by compensation
+postgresql,signature/hashchain,DVP_277342cd5087,False,False,,200,False,settled,True,accept,33.817,True,
+postgresql,signature/hashchain,DVP_89fd8f0c01df,False,True,True,409,True,rejected_clean,True,accept,35.397,False,Delivery failed (Seller no longer owns the security); payment refunded by compensation
+postgresql,signature/hashchain,DVP_bf596655e731,False,False,,200,False,settled,True,accept,22.817,True,
+postgresql,signature/hashchain,DVP_fe71b2b66771,False,False,,200,False,settled,True,accept,23.258,True,
+postgresql,signature/hashchain,DVP_04b90efab9b9,False,False,,200,False,settled,True,accept,24.029,True,
+postgresql,signature/hashchain,DVP_c9d2ac672b99,False,False,,200,False,settled,True,accept,29.962,True,
+postgresql,signature/hashchain,DVP_91ce5859ce46,False,False,,200,False,settled,True,accept,30.898,True,
+postgresql,signature/hashchain,DVP_2f346a512820,False,False,,200,False,settled,True,accept,31.704,True,
+postgresql,signature/hashchain,DVP_7e566c1b8b0d,False,False,,200,False,settled,True,accept,30.754,True,
+postgresql,signature/hashchain,DVP_a401ca11f67b,False,False,,200,False,settled,True,accept,32.891,True,
+postgresql,signature/hashchain,DVP_ceaa81d1d68c,True,True,True,500,False,paid_not_delivered,False,accept,49.781,False,Simulated crash after payment leg
+postgresql,signature/hashchain,DVP_a92fc7f27c4b,False,False,,200,False,settled,True,accept,27.069,True,

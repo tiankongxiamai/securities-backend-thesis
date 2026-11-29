@@ -1,0 +1,1 @@
+{'sqlite': 'No history is stored (AUDIT_MODE=none)', 'blockchain': True, 'postgresql': 'No history is stored (AUDIT_MODE=none)'}

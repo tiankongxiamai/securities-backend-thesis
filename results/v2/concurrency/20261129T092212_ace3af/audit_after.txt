@@ -1,0 +1,1 @@
+{'sqlite': True, 'blockchain': True, 'postgresql': False}

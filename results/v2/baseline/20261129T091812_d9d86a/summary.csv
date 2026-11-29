@@ -1,0 +1,13 @@
+system,mode,operation,n,success_rate,mean_ms,median_ms,p95_ms,stdev_ms
+blockchain,none/events,issue,20,1.0,27.888,25.567,35.279,4.395
+blockchain,none/events,read_after_issue,20,1.0,7.805,7.414,9.336,1.37
+blockchain,none/events,read_after_transfer,20,1.0,7.72,7.467,9.868,1.044
+blockchain,none/events,transfer,20,1.0,25.775,24.885,30.605,3.169
+postgresql,none/none,issue,20,1.0,5.949,5.713,7.958,1.468
+postgresql,none/none,read_after_issue,20,1.0,3.843,3.57,4.997,1.418
+postgresql,none/none,read_after_transfer,20,1.0,2.948,2.97,3.587,0.576
+postgresql,none/none,transfer,20,1.0,5.381,5.099,6.412,1.031
+sqlite,none/none,issue,20,1.0,5.079,4.701,7.487,1.092
+sqlite,none/none,read_after_issue,20,1.0,2.512,2.51,3.203,0.426
+sqlite,none/none,read_after_transfer,20,1.0,2.215,2.177,2.648,0.374
+sqlite,none/none,transfer,20,1.0,4.677,4.058,7.739,1.327

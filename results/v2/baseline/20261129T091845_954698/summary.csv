@@ -1,0 +1,13 @@
+system,mode,operation,n,success_rate,mean_ms,median_ms,p95_ms,stdev_ms
+blockchain,signature/events,issue,20,1.0,26.621,26.196,30.126,2.754
+blockchain,signature/events,read_after_issue,20,1.0,7.772,7.774,8.68,1.188
+blockchain,signature/events,read_after_transfer,20,1.0,7.639,7.489,8.994,0.905
+blockchain,signature/events,transfer,20,1.0,41.583,40.428,51.224,6.456
+postgresql,signature/hashchain,issue,20,1.0,7.173,7.018,8.472,0.806
+postgresql,signature/hashchain,read_after_issue,20,1.0,3.326,3.389,3.924,0.421
+postgresql,signature/hashchain,read_after_transfer,20,1.0,2.981,2.982,3.7,0.469
+postgresql,signature/hashchain,transfer,20,1.0,24.045,22.749,30.172,4.171
+sqlite,signature/hashchain,issue,20,1.0,5.423,5.404,6.648,0.713
+sqlite,signature/hashchain,read_after_issue,20,1.0,2.619,2.619,3.289,0.364
+sqlite,signature/hashchain,read_after_transfer,20,1.0,2.405,2.439,2.742,0.26
+sqlite,signature/hashchain,transfer,20,1.0,21.672,19.829,26.781,3.614

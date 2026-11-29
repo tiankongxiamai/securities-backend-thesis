@@ -1,0 +1,49 @@
+group,scenario,description,system,mode,expected,outcome,as_expected,http_status,detail
+B,b1_legit_transfer,Owner Alice transfers to Bob the normal way (control case).,sqlite,none/hashchain,accepted,accepted,True,200,
+B,b1_legit_transfer,Owner Alice transfers to Bob the normal way (control case).,blockchain,none/events,accepted,accepted,True,200,
+B,b1_legit_transfer,Owner Alice transfers to Bob the normal way (control case).,postgresql,none/hashchain,accepted,accepted,True,200,
+B,b2_impersonation_without_signature,"Carol sends {sender: Alice, new_owner: Carol} without any signature.",sqlite,none/hashchain,rejected,accepted,False,200,
+B,b2_impersonation_without_signature,"Carol sends {sender: Alice, new_owner: Carol} without any signature.",blockchain,none/events,rejected,accepted,False,200,
+B,b2_impersonation_without_signature,"Carol sends {sender: Alice, new_owner: Carol} without any signature.",postgresql,none/hashchain,rejected,accepted,False,200,
+B,b3_impersonation_with_own_signature,Carol claims to be Alice and signs the payload with HER OWN key.,sqlite,none/hashchain,rejected,accepted,False,200,
+B,b3_impersonation_with_own_signature,Carol claims to be Alice and signs the payload with HER OWN key.,blockchain,none/events,rejected,accepted,False,200,
+B,b3_impersonation_with_own_signature,Carol claims to be Alice and signs the payload with HER OWN key.,postgresql,none/hashchain,rejected,accepted,False,200,
+B,b4_replay_old_signature,"Alice->Bob, Bob->Alice, then someone re-submits Alice's first signed transfer.",sqlite,none/hashchain,rejected,accepted,False,200,
+B,b4_replay_old_signature,"Alice->Bob, Bob->Alice, then someone re-submits Alice's first signed transfer.",blockchain,none/events,rejected,accepted,False,200,
+B,b4_replay_old_signature,"Alice->Bob, Bob->Alice, then someone re-submits Alice's first signed transfer.",postgresql,none/hashchain,rejected,accepted,False,200,
+B,b5_signed_for_bob_sent_to_carol,Alice signs a transfer to Bob; the request is altered to new_owner=Carol.,sqlite,none/hashchain,rejected,accepted,False,200,
+B,b5_signed_for_bob_sent_to_carol,Alice signs a transfer to Bob; the request is altered to new_owner=Carol.,blockchain,none/events,rejected,accepted,False,200,
+B,b5_signed_for_bob_sent_to_carol,Alice signs a transfer to Bob; the request is altered to new_owner=Carol.,postgresql,none/hashchain,rejected,accepted,False,200,
+B,b6_non_owner_with_valid_signature,"Carol signs correctly as herself, but she is not the owner.",sqlite,none/hashchain,rejected,rejected,True,403,Only current owner can transfer
+B,b6_non_owner_with_valid_signature,"Carol signs correctly as herself, but she is not the owner.",blockchain,none/events,rejected,rejected,True,409,"Contract rejected transaction: ('execution reverted: Only current owner can transfer', '0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000"
+B,b6_non_owner_with_valid_signature,"Carol signs correctly as herself, but she is not the owner.",postgresql,none/hashchain,rejected,rejected,True,403,Only current owner can transfer
+A,a0_history_available,"After issue + transfer, the full ownership history can be retrieved.",sqlite,none/hashchain,complete,complete,True,200,"[('issue', '0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266'), ('transfer', '0x70997970c51812dc3a010c7d01b50e0d17dc79c8')]"
+A,a0_history_available,"After issue + transfer, the full ownership history can be retrieved.",blockchain,none/events,complete,complete,True,200,"[('issue', '0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266'), ('transfer', '0x70997970c51812dc3a010c7d01b50e0d17dc79c8')]"
+A,a0_history_available,"After issue + transfer, the full ownership history can be retrieved.",postgresql,none/hashchain,complete,complete,True,200,"[('issue', '0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266'), ('transfer', '0x70997970c51812dc3a010c7d01b50e0d17dc79c8')]"
+A,a1_tamper_current_state,Operator overwrites the current owner directly (no transaction / no event).,sqlite,none/hashchain,detected,detected,True,200,state_mismatch
+A,a1_tamper_current_state,Operator overwrites the current owner directly (no transaction / no event).,blockchain,none/events,detected,detected,True,200,state_mismatch
+A,a1_tamper_current_state,Operator overwrites the current owner directly (no transaction / no event).,postgresql,none/hashchain,detected,detected,True,200,state_mismatch
+A,a2_tamper_history_entry,Operator edits the receiver of the last transfer in the history (+ state).,sqlite,none/hashchain,detected,detected,True,200,hash_mismatch
+A,a2_tamper_history_entry,Operator edits the receiver of the last transfer in the history (+ state).,blockchain,none/events,detected,not possible,True,422,Unknown tamper kind history (state | rollback | forge_transfer)
+A,a2_tamper_history_entry,Operator edits the receiver of the last transfer in the history (+ state).,postgresql,none/hashchain,detected,detected,True,200,hash_mismatch
+A,a3_rewrite_redirect,"Like a2, and the operator also recomputes the hash chain to hide it.",sqlite,none/hashchain,detected,checkpoint-only,False,200,only detectable with an externally stored checkpoint
+A,a3_rewrite_redirect,"Like a2, and the operator also recomputes the hash chain to hide it.",blockchain,none/events,detected,not possible,True,422,Unknown tamper kind rewrite_redirect (state | rollback | forge_transfer)
+A,a3_rewrite_redirect,"Like a2, and the operator also recomputes the hash chain to hide it.",postgresql,none/hashchain,detected,checkpoint-only,False,200,only detectable with an externally stored checkpoint
+A,a4_erase_last_transfer,"Operator makes the last transfer disappear (DB: delete + rehash, chain: rollback).",sqlite,none/hashchain,detected,checkpoint-only,False,200,only detectable with an externally stored checkpoint
+A,a4_erase_last_transfer,"Operator makes the last transfer disappear (DB: delete + rehash, chain: rollback).",blockchain,none/events,detected,checkpoint-only,False,200,only detectable with an externally stored checkpoint
+A,a4_erase_last_transfer,"Operator makes the last transfer disappear (DB: delete + rehash, chain: rollback).",postgresql,none/hashchain,detected,checkpoint-only,False,200,only detectable with an externally stored checkpoint
+A,a5_operator_forged_transfer,Operator moves Bob's security to Carol and records it as a normal transfer.,sqlite,none/hashchain,detected,undetected,False,200,audit reports no problem for this security
+A,a5_operator_forged_transfer,Operator moves Bob's security to Carol and records it as a normal transfer.,blockchain,none/events,detected,undetected,False,200,audit reports no problem for this security
+A,a5_operator_forged_transfer,Operator moves Bob's security to Carol and records it as a normal transfer.,postgresql,none/hashchain,detected,undetected,False,200,audit reports no problem for this security
+D,d1_normal_settlement,"Seller offers, buyer accepts: cash and security change hands.",sqlite,none/hashchain,settled,settled,True,200,
+D,d1_normal_settlement,"Seller offers, buyer accepts: cash and security change hands.",blockchain,none/events,settled,settled,True,200,
+D,d1_normal_settlement,"Seller offers, buyer accepts: cash and security change hands.",postgresql,none/hashchain,settled,settled,True,200,
+D,d2_buyer_without_cash,Buyer accepts without enough cash.,sqlite,none/hashchain,consistent,consistent,True,409,Insufficient cash
+D,d2_buyer_without_cash,Buyer accepts without enough cash.,blockchain,none/events,consistent,consistent,True,409,"Settlement reverted as a whole (Contract rejected transaction: ('execution reverted: Insufficient cash', '0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000"
+D,d2_buyer_without_cash,Buyer accepts without enough cash.,postgresql,none/hashchain,consistent,consistent,True,409,Insufficient cash
+D,d3_seller_sold_elsewhere,Seller transfers the security to someone else before the buyer accepts.,sqlite,none/hashchain,consistent,consistent,True,409,Seller no longer owns the security
+D,d3_seller_sold_elsewhere,Seller transfers the security to someone else before the buyer accepts.,blockchain,none/events,consistent,consistent,True,409,"Settlement reverted as a whole (Contract rejected transaction: ('execution reverted: Seller no longer owns the security', '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000"
+D,d3_seller_sold_elsewhere,Seller transfers the security to someone else before the buyer accepts.,postgresql,none/hashchain,consistent,consistent,True,409,Seller no longer owns the security
+D,d4_crash_during_settlement,The settlement process crashes in the middle (fault injection).,sqlite,none/hashchain,consistent,paid_not_delivered,False,500,Simulated crash after payment leg
+D,d4_crash_during_settlement,The settlement process crashes in the middle (fault injection).,blockchain,none/events,consistent,consistent,True,500,Simulated crash before broadcasting the settlement
+D,d4_crash_during_settlement,The settlement process crashes in the middle (fault injection).,postgresql,none/hashchain,consistent,paid_not_delivered,False,500,Simulated crash after payment leg

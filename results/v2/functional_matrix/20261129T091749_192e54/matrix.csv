@@ -1,0 +1,49 @@
+group,scenario,description,system,mode,expected,outcome,as_expected,http_status,detail
+B,b1_legit_transfer,Owner Alice transfers to Bob the normal way (control case).,sqlite,signature/log,accepted,accepted,True,200,
+B,b1_legit_transfer,Owner Alice transfers to Bob the normal way (control case).,blockchain,signature/events,accepted,accepted,True,200,
+B,b1_legit_transfer,Owner Alice transfers to Bob the normal way (control case).,postgresql,signature/log,accepted,accepted,True,200,
+B,b2_impersonation_without_signature,"Carol sends {sender: Alice, new_owner: Carol} without any signature.",sqlite,signature/log,rejected,rejected,True,401,Signature required
+B,b2_impersonation_without_signature,"Carol sends {sender: Alice, new_owner: Carol} without any signature.",blockchain,signature/events,rejected,rejected,True,401,Signed transaction required
+B,b2_impersonation_without_signature,"Carol sends {sender: Alice, new_owner: Carol} without any signature.",postgresql,signature/log,rejected,rejected,True,401,Signature required
+B,b3_impersonation_with_own_signature,Carol claims to be Alice and signs the payload with HER OWN key.,sqlite,signature/log,rejected,rejected,True,403,Signature does not belong to the sender
+B,b3_impersonation_with_own_signature,Carol claims to be Alice and signs the payload with HER OWN key.,blockchain,signature/events,rejected,rejected,True,403,Transaction is not signed by the sender
+B,b3_impersonation_with_own_signature,Carol claims to be Alice and signs the payload with HER OWN key.,postgresql,signature/log,rejected,rejected,True,403,Signature does not belong to the sender
+B,b4_replay_old_signature,"Alice->Bob, Bob->Alice, then someone re-submits Alice's first signed transfer.",sqlite,signature/log,rejected,rejected,True,403,Signature does not belong to the sender
+B,b4_replay_old_signature,"Alice->Bob, Bob->Alice, then someone re-submits Alice's first signed transfer.",blockchain,signature/events,rejected,rejected,True,409,"Node rejected transaction: {'code': -32003, 'message': 'nonce too low'}"
+B,b4_replay_old_signature,"Alice->Bob, Bob->Alice, then someone re-submits Alice's first signed transfer.",postgresql,signature/log,rejected,rejected,True,403,Signature does not belong to the sender
+B,b5_signed_for_bob_sent_to_carol,Alice signs a transfer to Bob; the request is altered to new_owner=Carol.,sqlite,signature/log,rejected,rejected,True,403,Signature does not belong to the sender
+B,b5_signed_for_bob_sent_to_carol,Alice signs a transfer to Bob; the request is altered to new_owner=Carol.,blockchain,signature/events,rejected,rejected,True,409,Signed transaction does not match the request
+B,b5_signed_for_bob_sent_to_carol,Alice signs a transfer to Bob; the request is altered to new_owner=Carol.,postgresql,signature/log,rejected,rejected,True,403,Signature does not belong to the sender
+B,b6_non_owner_with_valid_signature,"Carol signs correctly as herself, but she is not the owner.",sqlite,signature/log,rejected,rejected,True,403,Only current owner can transfer
+B,b6_non_owner_with_valid_signature,"Carol signs correctly as herself, but she is not the owner.",blockchain,signature/events,rejected,rejected,True,409,Contract transaction reverted
+B,b6_non_owner_with_valid_signature,"Carol signs correctly as herself, but she is not the owner.",postgresql,signature/log,rejected,rejected,True,403,Only current owner can transfer
+A,a0_history_available,"After issue + transfer, the full ownership history can be retrieved.",sqlite,signature/log,complete,complete,True,200,"[('issue', '0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266'), ('transfer', '0x70997970c51812dc3a010c7d01b50e0d17dc79c8')]"
+A,a0_history_available,"After issue + transfer, the full ownership history can be retrieved.",blockchain,signature/events,complete,complete,True,200,"[('issue', '0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266'), ('transfer', '0x70997970c51812dc3a010c7d01b50e0d17dc79c8')]"
+A,a0_history_available,"After issue + transfer, the full ownership history can be retrieved.",postgresql,signature/log,complete,complete,True,200,"[('issue', '0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266'), ('transfer', '0x70997970c51812dc3a010c7d01b50e0d17dc79c8')]"
+A,a1_tamper_current_state,Operator overwrites the current owner directly (no transaction / no event).,sqlite,signature/log,detected,detected,True,200,state_mismatch
+A,a1_tamper_current_state,Operator overwrites the current owner directly (no transaction / no event).,blockchain,signature/events,detected,detected,True,200,state_mismatch
+A,a1_tamper_current_state,Operator overwrites the current owner directly (no transaction / no event).,postgresql,signature/log,detected,detected,True,200,state_mismatch
+A,a2_tamper_history_entry,Operator edits the receiver of the last transfer in the history (+ state).,sqlite,signature/log,detected,detected,True,200,bad_signature
+A,a2_tamper_history_entry,Operator edits the receiver of the last transfer in the history (+ state).,blockchain,signature/events,detected,not possible,True,422,Unknown tamper kind history (state | rollback | forge_transfer)
+A,a2_tamper_history_entry,Operator edits the receiver of the last transfer in the history (+ state).,postgresql,signature/log,detected,detected,True,200,bad_signature
+A,a3_rewrite_redirect,"Like a2, and the operator also recomputes the hash chain to hide it.",sqlite,signature/log,detected,detected,True,200,bad_signature
+A,a3_rewrite_redirect,"Like a2, and the operator also recomputes the hash chain to hide it.",blockchain,signature/events,detected,not possible,True,422,Unknown tamper kind rewrite_redirect (state | rollback | forge_transfer)
+A,a3_rewrite_redirect,"Like a2, and the operator also recomputes the hash chain to hide it.",postgresql,signature/log,detected,detected,True,200,bad_signature
+A,a4_erase_last_transfer,"Operator makes the last transfer disappear (DB: delete + rehash, chain: rollback).",sqlite,signature/log,detected,checkpoint-only,False,200,only detectable with an externally stored checkpoint
+A,a4_erase_last_transfer,"Operator makes the last transfer disappear (DB: delete + rehash, chain: rollback).",blockchain,signature/events,detected,checkpoint-only,False,200,only detectable with an externally stored checkpoint
+A,a4_erase_last_transfer,"Operator makes the last transfer disappear (DB: delete + rehash, chain: rollback).",postgresql,signature/log,detected,checkpoint-only,False,200,only detectable with an externally stored checkpoint
+A,a5_operator_forged_transfer,Operator moves Bob's security to Carol and records it as a normal transfer.,sqlite,signature/log,detected,detected,True,200,missing_signature
+A,a5_operator_forged_transfer,Operator moves Bob's security to Carol and records it as a normal transfer.,blockchain,signature/events,detected,undetected,False,200,audit reports no problem for this security
+A,a5_operator_forged_transfer,Operator moves Bob's security to Carol and records it as a normal transfer.,postgresql,signature/log,detected,detected,True,200,missing_signature
+D,d1_normal_settlement,"Seller offers, buyer accepts: cash and security change hands.",sqlite,signature/log,settled,settled,True,200,
+D,d1_normal_settlement,"Seller offers, buyer accepts: cash and security change hands.",blockchain,signature/events,settled,settled,True,200,
+D,d1_normal_settlement,"Seller offers, buyer accepts: cash and security change hands.",postgresql,signature/log,settled,settled,True,200,
+D,d2_buyer_without_cash,Buyer accepts without enough cash.,sqlite,signature/log,consistent,consistent,True,409,Insufficient cash
+D,d2_buyer_without_cash,Buyer accepts without enough cash.,blockchain,signature/events,consistent,consistent,True,409,Settlement reverted as a whole (Contract transaction reverted)
+D,d2_buyer_without_cash,Buyer accepts without enough cash.,postgresql,signature/log,consistent,consistent,True,409,Insufficient cash
+D,d3_seller_sold_elsewhere,Seller transfers the security to someone else before the buyer accepts.,sqlite,signature/log,consistent,consistent,True,409,Seller no longer owns the security
+D,d3_seller_sold_elsewhere,Seller transfers the security to someone else before the buyer accepts.,blockchain,signature/events,consistent,consistent,True,409,Settlement reverted as a whole (Contract transaction reverted)
+D,d3_seller_sold_elsewhere,Seller transfers the security to someone else before the buyer accepts.,postgresql,signature/log,consistent,consistent,True,409,Seller no longer owns the security
+D,d4_crash_during_settlement,The settlement process crashes in the middle (fault injection).,sqlite,signature/log,consistent,paid_not_delivered,False,500,Simulated crash after payment leg
+D,d4_crash_during_settlement,The settlement process crashes in the middle (fault injection).,blockchain,signature/events,consistent,consistent,True,500,Simulated crash before broadcasting the settlement
+D,d4_crash_during_settlement,The settlement process crashes in the middle (fault injection).,postgresql,signature/log,consistent,paid_not_delivered,False,500,Simulated crash after payment leg

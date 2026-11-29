@@ -1,0 +1,44 @@
+{
+  "created_utc": "2026-11-29T09:24:31.167304+00:00",
+  "python": "3.13.18",
+  "machine": "Linux-6.18.44-fc-v880-x86_64-with-glibc2.39",
+  "params": {
+    "sizes": [
+      50,
+      200
+    ],
+    "repeats": 10
+  },
+  "backends": {
+    "sqlite": {
+      "status": "ok",
+      "system": "sqlite",
+      "auth_mode": "signature",
+      "audit_mode": "hashchain",
+      "pg_locking": "for_update",
+      "tamper_enabled": true,
+      "faults_enabled": true
+    },
+    "blockchain": {
+      "status": "ok",
+      "system": "blockchain",
+      "chain_id": 31337,
+      "auth_mode": "signature",
+      "audit_mode": "events",
+      "pg_locking": null,
+      "tamper_enabled": true,
+      "faults_enabled": true
+    },
+    "postgresql": {
+      "status": "ok",
+      "system": "postgresql",
+      "isolation": "read committed",
+      "pool": "Pool size: 20  Connections in pool: 0 Current Overflow: -19 Current Checked out connections: 1",
+      "auth_mode": "signature",
+      "audit_mode": "hashchain",
+      "pg_locking": "for_update",
+      "tamper_enabled": true,
+      "faults_enabled": true
+    }
+  }
+}

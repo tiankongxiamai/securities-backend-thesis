@@ -1,0 +1,9 @@
+system,outcome,n,success_rate,mean_ms,median_ms,p95_ms,stdev_ms
+blockchain,rejected_clean,4,0.0,,,,0
+blockchain,settled,26,1.0,52.006,49.439,74.033,12.848
+postgresql,paid_not_delivered,4,0.0,,,,0
+postgresql,rejected_clean,6,0.0,,,,0
+postgresql,settled,20,1.0,30.322,31.006,34.854,3.505
+sqlite,paid_not_delivered,4,0.0,,,,0
+sqlite,rejected_clean,5,0.0,,,,0
+sqlite,settled,21,1.0,23.842,25.173,27.315,3.211
