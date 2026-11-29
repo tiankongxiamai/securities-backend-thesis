@@ -29,7 +29,7 @@ def one_workflow(client, run, mode):
         owner = res.body.get('owner', '') if isinstance(res.body, dict) else ''
         success = res.ok and owner.lower() == expected_owner.lower()
         rows.append(dict(run=run, system=client.name, mode=mode, security_id=sid, operation=op,
-                         latency_ms=round(res.ms, 4), http_status=res.status, success=success,
+                         latency_ms=round(res.ms, 4), prepare_ms=round(res.prepare_ms, 4), http_status=res.status, success=success,
                          error='' if success else res.error))
         if not success:
             break

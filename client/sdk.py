@@ -6,6 +6,9 @@ through HTTP/FastAPI. That keeps the measurement path identical for all systems.
 import time
 from dataclasses import dataclass
 import requests
+from eth_account import Account
+from eth_account.messages import encode_defunct
+from web3 import Web3
 
 SYSTEMS = {
     'sqlite': 'http://127.0.0.1:8000',
@@ -18,7 +21,8 @@ SYSTEMS = {
 class Call:
     status: int
     body: object
-    ms: float
+    ms: float               # total client-observed latency (prepare + sign + submit)
+    prepare_ms: float = 0   # step 2: time spent fetching the payload to sign
 
     @property
     def ok(self):
@@ -39,6 +43,17 @@ class BackendClient:
         self.base = base_url or SYSTEMS[name]
         self.timeout = timeout
         self.session = requests.Session()   # keep-alive: no new TCP connection per request
+        self._modes = None
+
+    @property
+    def modes(self):
+        if self._modes is None:
+            self._modes = self.health().body
+        return self._modes
+
+    @property
+    def auth_mode(self):
+        return self.modes.get('auth_mode', 'none')
 
     # ------------------------------------------------------------ low level
     def call(self, method, path, json=None, params=None) -> Call:
@@ -65,7 +80,38 @@ class BackendClient:
     def get(self, security_id):
         return self.call('GET', f'/securities/{security_id}')
 
-    def transfer(self, security_id, new_owner, sender):
-        """`sender` is an eth_account LocalAccount (address + private key)."""
+    # ------------------------------------------------------------ step 2: signing
+    def prepare_transfer(self, security_id, sender_address, new_owner):
+        return self.call('GET', f'/securities/{security_id}/transfer-payload',
+                         params={'sender': sender_address, 'new_owner': new_owner})
+
+    @staticmethod
+    def sign(payload: dict, signer) -> str:
+        """Sign what the backend asked for, with the signer's PRIVATE KEY (never sent anywhere)."""
+        if payload['kind'] == 'message':      # databases: EIP-191 message signature
+            signed = Account.sign_message(encode_defunct(text=payload['message']), signer.key)
+            return Web3.to_hex(signed.signature)
+        if payload['kind'] == 'tx':           # blockchain: a complete signed transaction
+            signed = Account.sign_transaction(payload['tx'], signer.key)
+            return Web3.to_hex(signed.raw_transaction)
+        raise ValueError(payload)
+
+    def submit_transfer(self, security_id, sender_address, new_owner, signature=None):
         return self.call('POST', f'/securities/{security_id}/transfer',
-                         {'sender': sender.address, 'new_owner': new_owner})
+                         {'sender': sender_address, 'new_owner': new_owner, 'signature': signature})
+
+    def transfer(self, security_id, new_owner, sender):
+        """Normal, honest transfer. `sender` is an eth_account LocalAccount (address + key).
+
+        AUTH_MODE=none:      1 HTTP request  (original prototype)
+        AUTH_MODE=signature: prepare -> sign locally -> submit (2 HTTP requests)"""
+        if self.auth_mode == 'none':
+            return self.submit_transfer(security_id, sender.address, new_owner)
+        start = time.perf_counter()
+        prep = self.prepare_transfer(security_id, sender.address, new_owner)
+        if not prep.ok:
+            return prep
+        result = self.submit_transfer(security_id, sender.address, new_owner, self.sign(prep.body, sender))
+        result.prepare_ms = prep.ms
+        result.ms = (time.perf_counter() - start) * 1000
+        return result

@@ -42,3 +42,30 @@ def send_tx(fn, sender):
     except Exception as exc:
         # In the prototype, validation/reverts from EVM are reported as conflicts.
         raise HTTPException(status_code=409, detail=f'Contract rejected transaction: {str(exc)[:300]}') from exc
+
+
+# ---------------------------------------------------------------- step 2: client-side signing
+def build_unsigned_tx(fn, sender, gas=300_000):
+    """Build (but do not sign) a transaction. The *client* signs it with its private key.
+
+    nonce = number of transactions `sender` has sent so far (including pending ones).
+    The nonce is the blockchain's replay protection: each nonce can be used once."""
+    w3, _ = get_client()
+    tx = fn.build_transaction({'from': sender, 'gas': gas,
+                               'nonce': w3.eth.get_transaction_count(sender, 'pending')})
+    tx.pop('from', None)   # not part of the signed payload
+    return {k: (v.hex() if isinstance(v, bytes) else v) for k, v in tx.items()}
+
+
+def send_raw_tx(raw_tx_hex):
+    """Broadcast a transaction that was signed by the client. The node checks the signature."""
+    w3, _ = get_client()
+    try:
+        tx_hash = w3.eth.send_raw_transaction(raw_tx_hex)
+        receipt = w3.eth.wait_for_transaction_receipt(tx_hash, timeout=30)
+    except Exception as exc:
+        # e.g. "nonce too low" when an already-used signed transaction is replayed
+        raise HTTPException(status_code=409, detail=f'Node rejected transaction: {str(exc)[:300]}') from exc
+    if receipt['status'] != 1:
+        raise HTTPException(status_code=409, detail='Contract transaction reverted')
+    return receipt

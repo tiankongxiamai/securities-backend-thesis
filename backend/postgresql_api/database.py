@@ -36,6 +36,8 @@ def initialize():
             nominal_value BIGINT NOT NULL CHECK (nominal_value >= 0),
             owner TEXT NOT NULL
         )"""))
+        # step 2: version counter (part of the signed transfer message)
+        con.execute(text('ALTER TABLE securities ADD COLUMN IF NOT EXISTS version BIGINT NOT NULL DEFAULT 0'))
 
 def info():
     with engine.connect() as con:
