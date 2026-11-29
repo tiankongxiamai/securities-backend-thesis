@@ -1,0 +1,3 @@
+NUM_RUNS = 100
+NOMINAL_VALUE = 1000
+RESULT_FILENAME = "repeated_benchmark.csv"
