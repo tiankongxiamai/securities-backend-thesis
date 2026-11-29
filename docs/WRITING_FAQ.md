@@ -19,6 +19,7 @@
 11. [与导师沟通](#11-与导师沟通)
 12. [时间管理与风险](#12-时间管理与风险)
 13. [学术诚信与 AI 使用](#13-学术诚信与-ai-使用)
+14. [推荐阅读清单](#14-推荐阅读清单)
 
 ---
 
@@ -413,3 +414,113 @@
 
 ### 13.5 示例数据能不能写进论文？
 - 不能。`example-results` 分支里的是沙盒里快速运行的结果，只用来演示脚本可以运行。论文里的所有数字，都必须来自你自己在本地完整运行的实验，并且记录配置。
+
+---
+
+## 14. 推荐阅读清单
+
+> 标记：★★★ 必须精读　★★ 重点读（摘要、方法、结论）　★ 需要时查阅
+> 每条都写了**为什么读**和**对应论文哪一章**。2026 年 11 月我逐条查证过作者、出处和链接；引用前还是请打开原文，核对页码和版本。
+> 付费论文可以先找 arXiv 版本，或者通过大学图书馆的 VPN / Shibboleth 下载。
+
+### 14.1 区块链 vs 数据库：benchmark 与比较研究（第 2.6 节，回应导师的核心问题）
+
+| 文献 | 级别 | 为什么读 |
+|---|---|---|
+| Dinh, Wang, Chen, Liu, Ooi, Tan. **BLOCKBENCH: A Framework for Analyzing Private Blockchains.** SIGMOD 2017. https://arxiv.org/abs/1703.04057 | ★★★ | 第一个许可链 benchmark，从吞吐量、延迟、可扩展性和容错几个维度测量。你要说明自己和它的区别：它比的是区块链之间的**性能**，你比的是区块链与数据库的**功能保证** |
+| Dinh, Liu, Zhang, Chen, Ooi, Wang. **Untangling Blockchain: A Data Processing View of Blockchain Systems.** IEEE TKDE 2018. https://arxiv.org/abs/1708.05665 | ★★ | 把区块链拆成账本、密码学、共识、智能合约四层来分析，可以借鉴到第 3 章的维度划分 |
+| Ruan, Dinh, Loghin, Zhang, Chen, Lin, Ooi. **Blockchains vs. Distributed Databases: Dichotomy and Fusion.** SIGMOD 2021. https://arxiv.org/abs/1910.01310 | ★★★ | **和你最接近的一篇**：从复制、并发、存储、分片四个维度解释设计差异怎样导致性能差异，这正是导师希望你做的思路。结论是区块链适合不可信的环境，数据库适合性能优先的场景 |
+| Wüst, Gervais. **Do you need a Blockchain?** Crypto Valley Conference on Blockchain Technology (CVCBT) 2018. https://eprint.iacr.org/2017/375 | ★★★ | 一张决策流程图：是否有多个写者、写者之间是否互相信任、是否有可信第三方……可以直接作为第 7 章"决策框架"的理论依据 |
+| Purbo et al. **Benchmark and comparison between Hyperledger and MySQL.** TELKOMNIKA. https://telkomnika.uad.ac.id/index.php/TELKOMNIKA/article/download/13743/8001 | ★ | 一个简单的"区块链 vs 关系数据库"实测例子，可以作为"已有比较大多停留在性能层面"的佐证 |
+
+### 14.2 可审计 / 账本数据库（第 2.6 节和第 6.2 节，**你的审计论点必须正面回应这些**）
+
+| 文献 | 级别 | 为什么读 |
+|---|---|---|
+| Yang et al. **LedgerDB: A Centralized Ledger Database for Universal Audit and Verification.** PVLDB 13(12), 2020. https://www.vldb.org/pvldb/vol13/p3138-yang.pdf | ★★★ | 蚂蚁集团的中心化账本数据库，用 hash 和 Merkle 结构实现防篡改和不可抵赖。它和你"加固后的数据库"是同一个思路，正好可以拿来对照你的 A1–A5 结果 |
+| Antonopoulos et al. **SQL Ledger: Cryptographically Verifiable Data in Azure SQL Database.** SIGMOD 2021. https://azure.microsoft.com/en-us/resources/research/sql-ledger-cryptographically-verifiable-data-in-azure-sql-database | ★★ | 微软在关系数据库里加入账本功能。它的定位就是"不需要去中心化的成本，也能获得区块链的部分好处"，可以支撑你"单一运营方时数据库就够用"的结论 |
+| Yue et al. **GlassDB: An Efficient Verifiable Ledger Database System Through Transparency.** PVLDB 16, 2023. https://arxiv.org/abs/2207.00944 | ★★ | 系统梳理了可验证账本数据库的设计空间（抽象层次、威胁模型、性能），并提出了评测方法 |
+| **VeriBench: Analyzing the Performance of Database Systems with Verifiability.** PVLDB 16, 2023. https://www.vldb.org/pvldb/vol16/p2145-ooi.pdf | ★★ | 从威胁模型、认证数据结构、查询、验证和审计五个维度比较可验证数据库。**"威胁模型"这个维度可以直接借来组织你的篡改实验** |
+| **LedgerBench**（Zhang 等）. https://zmeihui.github.io/files/ledgerbench.pdf | ★ | 指出现有 benchmark 没有覆盖验证和审计操作，可以佐证"审计成本"这个测量维度有价值 |
+| Ruan, Chen, Dinh, Lin, Ooi, Zhang. **Fine-Grained, Secure and Efficient Data Provenance on Blockchain Systems.** VLDB 2019 | ★ | 区块链上的数据溯源（provenance），和你的"所有权历史查询"直接相关 |
+| Peng et al. **FalconDB: Blockchain-Based Collaborative Database.** SIGMOD 2020 | ★ | 区块链和数据库融合的一个例子，讨论部分可以提到 |
+
+### 14.3 防篡改日志与 hash chain（第 2.4 节和第 4.5 节，hash chain 的理论来源）
+
+| 文献 | 级别 | 为什么读 |
+|---|---|---|
+| Schneier, Kelsey. **Secure Audit Logs to Support Computer Forensics.** ACM TISSEC 1(3), 1999, pp. 159–176. https://www.schneier.com/academic/archives/1999/05/secure_audit_logs_to.html | ★★ | hash chain 审计日志的经典来源：让攻击者无法在不被发现的情况下修改或删除被攻破之前写入的日志。引用 hash chain 时引这篇 |
+| Crosby, Wallach. **Efficient Data Structures for Tamper-Evident Logging.** USENIX Security 2009. https://www.usenix.org/conference/usenixsecurity09/technical-sessions/presentation/efficient-data-structures-tamper-evident | ★★ | 用 Merkle 树（history tree）改进 hash chain，验证只需要 O(log n)。它的安全模型是"不可信的日志服务器 + 可信的审计员"，**和你的 checkpoint 思路完全一致**，可以直接引用 |
+
+### 14.4 数据库并发与事务（第 2.2 节、第 4.6 节、第 6.3 节）
+
+| 文献 | 级别 | 为什么读 |
+|---|---|---|
+| Berenson, Bernstein, Gray, Melton, O'Neil, O'Neil. **A Critique of ANSI SQL Isolation Levels.** SIGMOD 1995. https://arxiv.org/abs/cs/0701157 | ★★★ | 隔离级别和各种并发异常（包括 lost update）的标准参考文献。写 `PG_LOCKING=none` 出现双花的原理时引这篇 |
+| Ports, Grittner. **Serializable Snapshot Isolation in PostgreSQL.** PVLDB 5(12), 2012. https://arxiv.org/abs/1208.4179 | ★★ | PostgreSQL 的 MVCC 和 SERIALIZABLE 是怎么实现的。如果你想讨论"为什么不用 SERIALIZABLE 而用 FOR UPDATE"，这篇是依据 |
+| Garcia-Molina, Salem. **Sagas.** SIGMOD 1987, pp. 249–259. https://www.cs.princeton.edu/research/techreps/598 | ★★★ | saga 的原始论文：一组事务要么全部完成，要么执行补偿事务撤销已完成的部分。**DvP 数据库版本的理论依据** |
+| PostgreSQL 官方文档：**Transaction Isolation** https://www.postgresql.org/docs/current/transaction-iso.html 和 **Explicit Locking**（包括 advisory locks） https://www.postgresql.org/docs/current/explicit-locking.html | ★★ | `FOR UPDATE` 和 `pg_advisory_xact_lock` 的权威说明，写实现章节时引用 |
+| SQLite 官方文档：**File Locking And Concurrency** https://www.sqlite.org/lockingv3.html 和 **BEGIN TRANSACTION** https://www.sqlite.org/lang_transaction.html | ★★ | 单写者模型和 `BEGIN IMMEDIATE` 的权威说明 |
+
+### 14.5 以太坊 / EVM（第 2.3 节和第 4 章）
+
+| 文献 | 级别 | 为什么读 |
+|---|---|---|
+| Antonopoulos, Wood. **Mastering Ethereum.** O'Reilly 2018（可以在 GitHub 上免费阅读：https://github.com/ethereumbook/ethereumbook ）；第 2 版 2025 年出版（Parisi 等） | ★★★ | 最适合系统入门：账户、密钥与签名、交易与 nonce、gas、智能合约、events。建议精读讲 keys、transactions 和 smart contracts 的几章 |
+| Wood. **Ethereum: A Secure Decentralised Generalised Transaction Ledger**（Yellow Paper）. https://ethereum.github.io/yellowpaper/paper.pdf | ★ | 形式化规范。需要严格定义（比如交易验证、状态转换）时查阅，不用通读 |
+| Solidity 官方文档：**Layout of State Variables in Storage** https://docs.soliditylang.org/en/latest/internals/layout_in_storage.html | ★★ | storage slot 和 mapping 位置的计算规则，**篡改实验的依据** |
+| **EIP-191: Signed Data Standard** https://eips.ethereum.org/EIPS/eip-191 | ★★ | 数据库签名用的消息格式 |
+| Foundry 官方文档中的 Anvil 部分（getfoundry.sh） | ★ | automine、`--block-time`，以及 `anvil_setStorageAt`、`anvil_rollback`、`anvil_impersonateAccount` 这些作弊接口的说明。写局限部分时要引用 |
+| Narayanan, Bonneau, Felten, Miller, Goldfeder. **Bitcoin and Cryptocurrency Technologies.** Princeton University Press 2016 | ★ | 区块链基础概念的教科书（hash 指针、共识、双花），在背景章节解释"区块链为什么能防篡改"时可以引用 |
+
+### 14.6 共识与多节点（第 7 章讨论、"以小见大"的依据）
+
+| 文献 | 级别 | 为什么读 |
+|---|---|---|
+| Castro, Liskov. **Practical Byzantine Fault Tolerance.** OSDI 1999 | ★★ | BFT 共识的经典论文。论证"多节点网络里，每个节点都相当于一个 checkpoint"和"共识的代价"时引用 |
+| Hyperledger Besu 文档：**Create a private network using QBFT** https://besu.hyperledger.org/private-networks/tutorials/qbft | ★ | 如果要做多节点扩展实验，照这个教程搭建；QBFT 需要 4 个验证者才能容忍拜占庭故障 |
+
+### 14.7 证券、代币化与 DvP（第 1 章动机、第 2.1 节、第 2.5 节、第 6.4 节）
+
+| 文献 | 级别 | 为什么读 |
+|---|---|---|
+| **Gesetz über elektronische Wertpapiere (eWpG)**，尤其是 § 16. https://www.gesetze-im-internet.de/ewpg/__16.html | ★★★ | § 16 第 1 款要求 Kryptowertpapierregister 运行在防伪造的记录系统上，数据要按时间顺序记录，并防止未经授权的删除和事后修改。**这条法律要求可以直接对应到你的审计维度**，是很有力的动机 |
+| **Verordnung über Anforderungen an elektronische Wertpapierregister (eWpRV)** https://www.gesetze-im-internet.de/ewprv/ | ★ | 对登记系统的具体要求，比如参与者的识别和认证。可以用来佐证授权维度 |
+| Bech, Hancock, Wadsworth. **On the future of securities settlement.** BIS Quarterly Review, March 2020. https://www.bis.org/publ/qtrpdf/r_qt2003i.htm | ★★ | 代币化对证券清算结算的影响，以及中央证券存管机构（CSD）的作用 |
+| BIS **Annual Economic Report 2023, Chapter III**（"unified ledger"） https://www.bis.org/publ/arpdf/ar2023e3.htm | ★★ | 提出把代币化的货币和资产放在同一个可编程平台上，也就是"统一账本"，这和你 DvP 结论里"同一账本"的成立条件直接对应 |
+| BIS CPMI 报告 d225（包含 DvP 案例 Box 2） https://www.bis.org/cpmi/publ/d225.pdf | ★ | 从央行和监管的角度讨论代币化与 DvP |
+| **ERC-3643: T-REX – Token for Regulated EXchanges** https://eips.ethereum.org/EIPS/eip-3643 | ★★ | 已经正式确定的证券型代币标准，转让前要检查身份和合规条件。可以拿来和你的 SecurityRegistry 对比，说明简化了哪些地方 |
+| ERC-1400（Security Token Standard，草案，见 GitHub 上的 ethereum/EIPs 讨论） | ★ | 另一个常被提到的证券型代币方案。注意它**没有成为正式的 EIP**，引用时要说明是草案 |
+
+### 14.8 benchmark 方法论（第 5 章，让你的测量经得起推敲）
+
+| 文献 | 级别 | 为什么读 |
+|---|---|---|
+| Raasveldt, Holanda, Gubner, Mühleisen. **Fair Benchmarking Considered Difficult: Common Pitfalls in Database Performance Testing.** DBTest 2018. https://ir.cwi.nl/pub/27862 | ★★★ | 数据库 benchmark 常见陷阱的清单，比如冷启动、配置不对等、只测一次。**写第 5 章之前一定要读**，你那个 100 ms 轮询陷阱正好可以作为例子 |
+| Dean, Barroso. **The Tail at Scale.** Communications of the ACM 56, 2013, pp. 74–80. https://research.google/pubs/pub40801/ | ★★ | 为什么要报告尾延迟（p95、p99），而不只是平均值 |
+| Hoefler, Belli. **Scientific Benchmarking of Parallel Computing Systems.** SC 2015 | ★★ | benchmark 结果的统计报告规范：怎么报告分布、置信区间，以及需要多少次重复 |
+| Jain. **The Art of Computer Systems Performance Analysis.** Wiley 1991 | ★ | 性能评估的经典教科书，实验设计和指标选择的问题都可以查 |
+
+### 14.9 系统设计的综合参考
+
+| 文献 | 级别 | 为什么读 |
+|---|---|---|
+| Kleppmann, Riccomini. **Designing Data-Intensive Applications, 2nd Edition.** O'Reilly 2026（第 1 版 2017） | ★★★ | 事务、隔离级别、一致性与共识、日志的系统讲解，写第 2 章时最好用的参考书。重点看 transactions 和 consistency & consensus 这两章 |
+
+### 14.10 论文写作
+
+| 文献 | 级别 | 为什么读 |
+|---|---|---|
+| Zobel. **Writing for Computer Science**, 3rd ed. Springer 2014 | ★★★ | 从提出研究问题到写作风格、图表、实验与统计，都有详细指导。很多大学图书馆可以免费下载电子版 |
+| 你们学院或导师给的论文模板和写作指南 | ★★★ | 格式、篇幅和引用风格都以它为准 |
+| 你们大学关于 AI 工具使用的规定 | ★★★ | 见本文第 13 部分 |
+
+### 14.11 建议的阅读顺序
+
+1. **现在就读**（写第 3 章用）：Ruan et al. 2021、Wüst & Gervais 2018、eWpG § 16、Mastering Ethereum 的相关章节
+2. **写第 2、4 章时读**：BLOCKBENCH、LedgerDB、Schneier & Kelsey、Crosby & Wallach、Berenson et al.、Sagas、PostgreSQL 和 SQLite 的文档
+3. **写第 5 章之前读**：Raasveldt et al.、The Tail at Scale
+4. **写第 7 章时读**：VeriBench、GlassDB、SQL Ledger、PBFT、BIS 的报告
+5. **贯穿全程**：Zobel、DDIA
+
+每读完一篇，就按 3.3 的模板写一段笔记，放进仓库的 `notes/` 文件夹，然后 commit。这样你的 Related Work 会随着阅读一点点自然长出来。
