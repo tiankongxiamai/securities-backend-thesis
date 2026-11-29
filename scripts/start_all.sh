@@ -16,6 +16,8 @@ export PG_LOCKING="${PG_LOCKING:-for_update}"   # for_update | none   (none = de
 export ENABLE_TAMPER="${ENABLE_TAMPER:-1}"      # 1 = allow /admin/tamper (experiments only!)
 export ENABLE_FAULTS="${ENABLE_FAULTS:-1}"      # 1 = allow fault injection in DvP
 ANVIL_ACCOUNTS="${ANVIL_ACCOUNTS:-60}"
+export PG_POOL_SIZE="${PG_POOL_SIZE:-20}"        # enough DB connections for the concurrency experiment
+export PG_MAX_OVERFLOW="${PG_MAX_OVERFLOW:-20}"
 
 if [[ "${FRESH:-0}" == "1" ]]; then
   scripts/stop_all.sh || true

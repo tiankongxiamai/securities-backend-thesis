@@ -4,7 +4,7 @@ from backend.common import validate_id, validate_owner
 from backend.auth import transfer_message, require_signature
 import time
 from backend import audit
-from backend.config import AUDIT_MODE, AUTH_MODE, ENABLE_TAMPER
+from backend.config import AUDIT_MODE, AUTH_MODE, ENABLE_TAMPER, PG_LOCKING
 from .database import engine
 from . import repository as repo
 
@@ -37,7 +37,14 @@ def transfer(sid,payload):
     new_owner=validate_owner(payload.new_owner)
     try:
         with engine.begin() as con:
-            row = repo.lock(con, sid)                      # row lock held until COMMIT
+            if PG_LOCKING == 'for_update':
+                row = repo.lock(con, sid)                  # row lock held until COMMIT
+            else:
+                # step 4, deliberately UNSAFE: plain read, no lock. Two concurrent transfers
+                # can both see the old owner and both succeed ("lost update"/double spend).
+                row = repo.fetch(con, sid)
+                if row is None:
+                    raise repo.MissingSecurity()
             message = transfer_message(sid, new_owner, row['version'])
             require_signature(message, payload.signature, sender)
             if row['owner'].lower() != sender.lower():
