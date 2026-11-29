@@ -1,0 +1,16 @@
+# backends
+fastapi
+uvicorn
+pydantic
+sqlalchemy>=2
+psycopg[binary]
+web3>=7
+eth-account>=0.13
+py-solc-x
+# experiments / client
+requests
+# UI
+streamlit
+pandas
+# tests
+pytest
