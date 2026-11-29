@@ -94,6 +94,88 @@ def b6_non_owner_with_valid_signature(c):
     return outcome(c.transfer(sid, CAROL.address, CAROL))
 
 
+# ================================================================ A: audit & integrity
+def audit_setup(c):
+    """Issue to Alice, transfer to Bob; the auditor then saves a checkpoint (head)."""
+    sid = fresh(c)
+    t = c.transfer(sid, BOB.address, ALICE)
+    assert t.ok, t.error
+    head = c.head()
+    return sid, (head.body if head.ok else None)
+
+
+def detection(c, sid, checkpoint, tamper_kind):
+    """Tamper, then audit twice: (1) internal checks only, (2) with the saved checkpoint."""
+    if c.modes.get('audit_mode') == 'none' and tamper_kind != 'state':
+        # no history exists, so "rewriting history" = just changing the state, which nobody can notice
+        return 'undetected', 501, 'no history stored (AUDIT_MODE=none)'
+    t = c.tamper(sid, tamper_kind, CAROL.address)
+    if t.status == 422:   # this backend offers no way to do this at all
+        return 'not possible', t.status, t.error
+    if t.status == 403:
+        return 'error', t.status, 'start the backend with ENABLE_TAMPER=1'
+    if not t.ok:
+        return 'error', t.status, t.error
+    internal = c.verify()
+    if internal.status == 501:
+        return 'undetected', 501, 'no history stored (AUDIT_MODE=none)'
+    mine = [p for p in internal.body['problems'] if p['security_id'] == sid]
+    if mine:
+        return 'detected', 200, '; '.join(sorted({p['kind'] for p in mine}))
+    if checkpoint:
+        with_cp = c.verify(checkpoint)
+        if with_cp.ok and with_cp.body['checkpoint_ok'] is False:
+            return 'checkpoint-only', 200, 'only detectable with an externally stored checkpoint'
+    return 'undetected', 200, 'audit reports no problem for this security'
+
+
+@scenario('A', 'complete')
+def a0_history_available(c):
+    """After issue + transfer, the full ownership history can be retrieved."""
+    sid, _ = audit_setup(c)
+    h = c.history(sid)
+    if not h.ok:
+        return 'missing', h.status, h.error
+    chain = [(e['event_type'], (e['to_owner'] or '').lower()) for e in h.body]
+    good = chain == [('issue', ALICE.address.lower()), ('transfer', BOB.address.lower())]
+    return ('complete' if good else 'incomplete'), h.status, str(chain)[:200]
+
+
+@scenario('A', 'detected')
+def a1_tamper_current_state(c):
+    """Operator overwrites the current owner directly (no transaction / no event)."""
+    sid, cp = audit_setup(c)
+    return detection(c, sid, cp, 'state')
+
+
+@scenario('A', 'detected')
+def a2_tamper_history_entry(c):
+    """Operator edits the receiver of the last transfer in the history (+ state)."""
+    sid, cp = audit_setup(c)
+    return detection(c, sid, cp, 'history')
+
+
+@scenario('A', 'detected')
+def a3_rewrite_redirect(c):
+    """Like a2, and the operator also recomputes the hash chain to hide it."""
+    sid, cp = audit_setup(c)
+    return detection(c, sid, cp, 'rewrite_redirect')
+
+
+@scenario('A', 'detected')
+def a4_erase_last_transfer(c):
+    """Operator makes the last transfer disappear (DB: delete + rehash, chain: rollback)."""
+    sid, cp = audit_setup(c)
+    return detection(c, sid, cp, 'rollback' if c.name == 'blockchain' else 'rewrite_erase')
+
+
+@scenario('A', 'detected')
+def a5_operator_forged_transfer(c):
+    """Operator moves Bob's security to Carol and records it as a normal transfer."""
+    sid, cp = audit_setup(c)
+    return detection(c, sid, cp, 'forge_transfer')
+
+
 def to_markdown(rows, systems):
     header = '| group | scenario | secure = | ' + ' | '.join(systems) + ' |'
     lines = [header, '|' + '---|' * (3 + len(systems))]
@@ -104,7 +186,8 @@ def to_markdown(rows, systems):
         cells = []
         for s in systems:
             r = keyed.get((name, s))
-            mark = '' if r is None else ('✓ ' if r['outcome'] == expected else '✗ ') + r['outcome']
+            good = r is not None and r['outcome'] in (expected, 'not possible')
+            mark = '' if r is None else ('✓ ' if good else '✗ ') + r['outcome']
             cells.append(mark)
         lines.append(f'| {group} | {name}: {doc} | {expected} | ' + ' | '.join(cells) + ' |')
     return '\n'.join(lines)
@@ -128,7 +211,7 @@ def main():
             except Exception as exc:  # a scenario crashing is itself a result worth seeing
                 result, status, detail = 'error', '', f'{type(exc).__name__}: {exc}'
             rows.append(dict(group=group, scenario=name, description=doc, system=c.name, mode=backend_mode(c),
-                             expected=expected, outcome=result, as_expected=result == expected,
+                             expected=expected, outcome=result, as_expected=result in (expected, 'not possible'),
                              http_status=status, detail=str(detail)[:200]))
             print(f'{group} {name:40} {c.name:11} {result:9} {"OK" if result == expected else "<-- differs"}')
     write_csv(out / 'matrix.csv', rows)

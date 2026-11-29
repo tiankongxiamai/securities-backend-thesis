@@ -29,6 +29,13 @@ class PreparedPayload(BaseModel):
     message: Optional[str] = None
     tx: Optional[dict] = None
 
+class TamperRequest(BaseModel):
+    """step 3, experiments only. kind: state | history | rewrite_redirect | rewrite_erase (DB)
+    or state | rollback (blockchain)."""
+    security_id: str
+    kind: str
+    fake_owner: str = '0x000000000000000000000000000000000000dEaD'
+
 class HealthResponse(BaseModel):
     status: str
     system: str

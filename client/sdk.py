@@ -115,3 +115,19 @@ class BackendClient:
         result.prepare_ms = prep.ms
         result.ms = (time.perf_counter() - start) * 1000
         return result
+
+    # ------------------------------------------------------------ step 3: audit
+    def history(self, security_id):
+        return self.call('GET', f'/securities/{security_id}/history')
+
+    def head(self):
+        return self.call('GET', '/audit/head')
+
+    def verify(self, checkpoint=None, **extra):
+        params = dict(extra)
+        if checkpoint:
+            params.update(checkpoint_seq=checkpoint['seq'], checkpoint_hash=checkpoint['hash'])
+        return self.call('GET', '/audit/verify', params=params)
+
+    def tamper(self, security_id, kind, fake_owner='0x000000000000000000000000000000000000dEaD'):
+        return self.call('POST', '/admin/tamper', {'security_id': security_id, 'kind': kind, 'fake_owner': fake_owner})

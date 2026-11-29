@@ -38,6 +38,22 @@ def initialize():
         )"""))
         # step 2: version counter (part of the signed transfer message)
         con.execute(text('ALTER TABLE securities ADD COLUMN IF NOT EXISTS version BIGINT NOT NULL DEFAULT 0'))
+        # step 3: append-only ownership history
+        con.execute(text("""CREATE TABLE IF NOT EXISTS ownership_events (
+            seq BIGSERIAL PRIMARY KEY,
+            event_type TEXT NOT NULL,
+            security_id TEXT NOT NULL,
+            from_owner TEXT,
+            to_owner TEXT,
+            nominal_value BIGINT,
+            price BIGINT,
+            auth_message TEXT,
+            signature TEXT,
+            prev_hash TEXT,
+            hash TEXT,
+            created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+        )"""))
+        con.execute(text('CREATE INDEX IF NOT EXISTS idx_events_security ON ownership_events(security_id)'))
 
 def info():
     with engine.connect() as con:

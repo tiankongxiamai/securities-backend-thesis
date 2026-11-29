@@ -15,8 +15,10 @@ contract SecurityRegistry {
     // Slot 1: the account that deployed the contract is the only one allowed to issue.
     address public issuer;
 
-    event SecurityIssued(string indexed isin, uint256 nominalValue, address indexed owner);
-    event SecurityTransferred(string indexed isin, address indexed oldOwner, address indexed newOwner);
+    // step 3: `string indexed` only stores keccak256(isin) in the log, so the auditor could
+    // not read the ISIN back. Now: indexed hash (for filtering) + plain string (for reading).
+    event SecurityIssued(bytes32 indexed isinKey, string isin, uint256 nominalValue, address indexed owner);
+    event SecurityTransferred(bytes32 indexed isinKey, string isin, address indexed oldOwner, address indexed newOwner);
 
     constructor() {
         issuer = msg.sender;
@@ -37,7 +39,7 @@ contract SecurityRegistry {
         require(owner != address(0), "Invalid owner");
 
         securities[isin] = Security(isin, nominalValue, owner, true);
-        emit SecurityIssued(isin, nominalValue, owner);
+        emit SecurityIssued(keccak256(bytes(isin)), isin, nominalValue, owner);
     }
 
     // 修改 Security Owner
@@ -49,7 +51,7 @@ contract SecurityRegistry {
         require(msg.sender == oldOwner, "Only current owner can transfer");
 
         securities[isin].owner = newOwner;
-        emit SecurityTransferred(isin, oldOwner, newOwner);
+        emit SecurityTransferred(keccak256(bytes(isin)), isin, oldOwner, newOwner);
     }
 
     // 查询 Security Information
