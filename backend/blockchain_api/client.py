@@ -33,7 +33,8 @@ def send_tx(fn, sender):
     w3, _ = get_client()
     try:
         tx_hash = fn.transact({'from': sender})
-        receipt = w3.eth.wait_for_transaction_receipt(tx_hash, timeout=30)
+        # poll every 5 ms (web3 default: 100 ms, which would add up to 100 ms of pure waiting to every measurement)
+        receipt = w3.eth.wait_for_transaction_receipt(tx_hash, timeout=30, poll_latency=0.005)
         if receipt['status'] != 1:
             raise HTTPException(status_code=409, detail='Contract transaction reverted')
         return receipt
@@ -62,7 +63,8 @@ def send_raw_tx(raw_tx_hex):
     w3, _ = get_client()
     try:
         tx_hash = w3.eth.send_raw_transaction(raw_tx_hex)
-        receipt = w3.eth.wait_for_transaction_receipt(tx_hash, timeout=30)
+        # poll every 5 ms (web3 default: 100 ms, which would add up to 100 ms of pure waiting to every measurement)
+        receipt = w3.eth.wait_for_transaction_receipt(tx_hash, timeout=30, poll_latency=0.005)
     except Exception as exc:
         # e.g. "nonce too low" when an already-used signed transaction is replayed
         raise HTTPException(status_code=409, detail=f'Node rejected transaction: {str(exc)[:300]}') from exc
